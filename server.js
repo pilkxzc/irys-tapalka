@@ -5,25 +5,39 @@ const path = require('path');
 const session = require('express-session');
 const fetch = (...args) => import('node-fetch').then(({default: fetch}) => fetch(...args));
 const app = express();
-const PORT = 3000;
+
+// Vercel використовує process.env.PORT або 3000 за замовчуванням
+const PORT = process.env.PORT || 3000;
 const DATA_FILE = 'user_data.json';
 const LOG_FILE = 'logs.json';
 
-const DISCORD_CLIENT_ID = '1387893695545610260'; // <-- ВСТАВ СВІЙ
-const DISCORD_CLIENT_SECRET = 'dpTGZkKUfbyR5BL8bh_u1FDGbRG_11Nh'; // <-- ВСТАВ СВІЙ
-const DISCORD_REDIRECT_URI = 'http://localhost:3000/auth/discord/callback';
+// Оновлюємо URL для production
+const DISCORD_CLIENT_ID = '1387893695545610260';
+const DISCORD_CLIENT_SECRET = 'dpTGZkKUfbyR5BL8bh_u1FDGbRG_11Nh';
+const DISCORD_REDIRECT_URI = process.env.NODE_ENV === 'production' 
+  ? 'https://your-vercel-app.vercel.app/auth/discord/callback'
+  : 'http://localhost:3000/auth/discord/callback';
 
-app.use(cors());
+app.use(cors({
+  origin: process.env.NODE_ENV === 'production' 
+    ? ['https://your-vercel-app.vercel.app']
+    : ['http://localhost:3000'],
+  credentials: true
+}));
 app.use(express.json());
 
 // Видача статичних файлів (index.html та інше)
 app.use(express.static(__dirname));
 
+// Оновлюємо session конфігурацію для production
 app.use(session({
-  secret: 'tamagirys_secret',
+  secret: process.env.SESSION_SECRET || 'tamagirys_secret',
   resave: false,
   saveUninitialized: false,
-  cookie: { secure: false }
+  cookie: { 
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
+  }
 }));
 
 // Завантажити дані

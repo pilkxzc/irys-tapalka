@@ -1,8 +1,22 @@
 {
+  "name": "tamagirys-game",
+  "version": "1.0.0",
+  "description": "TamagIRYS - Discord-powered virtual pet game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "express-session": "^1.18.1",
     "node-fetch": "^3.3.2"
-  }
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["game", "tamagotchi", "discord", "irys"],
+  "author": "Your Name",
+  "license": "MIT"
 }
